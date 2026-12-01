@@ -1,11 +1,13 @@
 import os
 import json
 from datetime import datetime
+from src.integrador.faturamento import Faturamento
 from src.olist.nota import Nota as NotaOlist
 from src.olist.financeiro import Receita as FinOlist
 from src.olist.pedido import Pedido as PedidoOlist
 from src.sankhya.nota import Nota as NotaSnk
 from database.crud import nota as crudNota
+from database.crud import ecommerce as crudEcommerce
 from database.crud import log as crudLog
 from database.crud import log_pedido as crudLogPed
 from src.utils.decorador import contexto, carrega_dados_ecommerce, log_execucao
@@ -16,7 +18,7 @@ logger = set_logger(__name__)
 
 class Nota:
 
-    def __init__(self, id_loja:int):
+    def __init__(self, id_loja:int, codemp: int = None):
         self.id_loja:int=id_loja
         self.log_id:int=None
         self.contexto:str='nota'
@@ -232,4 +234,35 @@ class Nota:
         status_log = False if await crudLogPed.buscar_falhas(self.log_id) else True
         await crudLog.atualizar(id=self.log_id,sucesso=status_log)
         return status_log
+
+    async def baixar_nota(self, nunota:int) -> dict:
+        """
+            Rotina para realizar a baixa de uma nota de transferência que
+            não foi baixada.
+            param nunota: Nro único da nota. Default=-1
+        """
+        
+        nota = await crudNota.buscar(
+            nunota=nunota, 
+            numero_ecommerce={"numero":self.id_loja}
+        )
+        
+        ecommerce = await crudEcommerce.buscar(id_loja=self.id_loja)
+        
+        if not ecommerce:
+            return {"success": False, "__exception__": "Error"}
+        
+        if not nota:
+            logger.error(f"Nota não encontrada para a loja {self.id_loja}")
+            return {"success": False, "__exception__": "Error"}
+
+        if nota.get("baixa_estoque_ecommerce"):
+            return {"success": False, "__exception__": "Error"}
+        
+        faturamento = Faturamento(id_loja=self.id_loja, empresa_id=ecommerce.get("empresa_id"))
+        
+        return await faturamento.baixar_ecommerce(nunota_nota=nunota)
+        
+        
+        
         

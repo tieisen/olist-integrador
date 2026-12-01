@@ -18,3 +18,19 @@ async def cancelar_nota(nota:NotaModel) -> bool:
     if not asyncio.run(_nota.integrar_cancelamento(numero=nota.numero)):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Erro ao cancelar nota")
     return True
+
+@router.post("/baixar")
+async def baixar_nota(nota: NotaModel) -> bool:
+    """
+    Baixar estoque de nota
+    """
+    
+    _nota = Nota(id_loja=nota.id_loja)
+    
+    result = await _nota.baixar_nota(nunota=nota.numero)
+    
+    if not result.get("success"):
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=result.get("__exception__"))
+    return True
+    
+    
