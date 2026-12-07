@@ -19,13 +19,13 @@ var validarEmpresaCodigo = (Number(getParam("Empresa")) === 1) ? 1 :
                            (Number(getParam("Empresa")) === 2) ? 4 :
                            (Number(getParam("Empresa")) === 3) ? 3 : 0;
 
-var empresaCodigo = (Number(getParam("Empresa")) === 1) ? 31 :
-                    (Number(getParam("Empresa")) === 2) ? 21 :
-                    (Number(getParam("Empresa")) === 3) ? 31423 : 0;
+var empresaCodigo = (Number(getParam("Empresa")) === 1) ? 1 :
+                    (Number(getParam("Empresa")) === 2) ? 5 :
+                    (Number(getParam("Empresa")) === 3) ? 9 : 0;
                     
-var empresaNome = (empresaCodigo === 31) ? "Storya" :
-                  (empresaCodigo === 21) ? "Outbeauty" : 
-                  (empresaCodigo === 31423) ? "Compre Batom" : "";
+var empresaNome = (empresaCodigo === 1) ? "Storya" :
+                  (empresaCodigo === 5) ? "Outbeauty" : 
+                  (empresaCodigo === 9) ? "Compre Batom" : "";
 
 var nunota = getParam("Nota")
 
@@ -56,10 +56,10 @@ if (usuarioTodasEmpresas === 0 && empresaUsuario !== validarEmpresaCodigo) {
 
         with (JavaImporter) {
             var link = 'http://192.168.0.166:8280';
-            var body = '{"codemp":' + empresaCodigo + ', "nunota": ' + nunota + '}';
+            var body = '{"numero": ' + nunota + '}';
 
             if (link && body) {
-                var url = link + "/notas/baixa";
+                var url = link + "/notas/baixar";
 
                 try {
                     var urlObj = new URL(url);
@@ -109,7 +109,7 @@ if (usuarioTodasEmpresas === 0 && empresaUsuario !== validarEmpresaCodigo) {
                         mensagem = "Baixa da nota " + nunota + " realizado com sucesso!";
                     } else {
                         mostraErro(
-                            "Erro ao gerar a baixa da nota:" + detalheErro
+                            "Erro ao gerar a baixa da nota"
                         );
                     }
 

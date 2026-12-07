@@ -63,6 +63,7 @@ async def buscar(
     cod_pedido: str = None,
     nunota: int = None,
     lista: list[int] = None,
+    nunota_nota: int = None
 ) -> list[dict]:
 
     if not any([id_pedido, num_pedido, cod_pedido, nunota, lista]):
@@ -82,7 +83,6 @@ async def buscar(
             result = await session.execute(select(Pedido).where(Pedido.id_pedido.in_(lista)))
         else:
             return False
-
         pedidos = result.scalars().all()
         if not pedidos:
             return []

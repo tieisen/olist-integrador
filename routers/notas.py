@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 from src.integrador.faturamento import Faturamento
 from src.integrador.nota import Nota
+from database.crud import nota as crudNota
 import asyncio
 from pydantic import BaseModel
 
@@ -10,6 +11,9 @@ class NotaModel(BaseModel):
     id_loja:int
     numero:int
 
+class NotaBaixaModel(BaseModel):
+    numero: int
+    
 @router.post("/cancelar")
 async def cancelar_nota(nota:NotaModel) -> bool:
     """
@@ -21,12 +25,14 @@ async def cancelar_nota(nota:NotaModel) -> bool:
     return True
 
 @router.post("/baixar")
-async def baixar_nota(nota: NotaModel) -> bool:
+async def baixar_nota(nota: NotaBaixaModel) -> bool:
     """
     Baixar estoque de nota
     """
     
-    faturamento = Faturamento(id_loja=nota.id_loja)
+    id_loja = await crudNota.buscar_id_loja_nota(nota.numero)
+    
+    faturamento = Faturamento(id_loja=id_loja)
     
     result = await faturamento.baixar_nota(nunota=nota.numero)
     

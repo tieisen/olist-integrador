@@ -517,3 +517,22 @@ async def buscar_cancelar(ecommerce_id:int) -> list[dict]:
     dados_nota = formatar_retorno(colunas_criptografadas=COLUNAS_CRIPTOGRAFADAS,
                                   retorno=notas)
     return dados_nota 
+
+async def buscar_id_loja_nota(nunota_nota: int) -> int | None:
+    """
+        Retorna o id_loja do e-commerce dono da nota de transferência 
+        (nunota da nota).
+    """
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(Ecommerce.id_loja)
+            .join(Pedido, Pedido.ecommerce_id == Ecommerce.id)
+            .join(Nota, Nota.pedido_id == Pedido.id)
+            .where(Nota.nunota == nunota_nota)
+            .distinct()
+        )
+        lojas = result.scalars().all()
+    if len(lojas) != 1:
+        logger.error(f"Nota {nunota_nota}: esperado 1 e-commerce, encontrado(s) {lojas}")
+        return None
+    return lojas[0]
