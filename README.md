@@ -77,7 +77,7 @@ Antes de começar, certifique-se de ter os seguintes pré-requisitos instalados 
     pip install -r requirements.txt
     ```
 
-5.  Crie um arquivo `keys/.env` com base no arquivo `example.env`. Se for usar o PostgreSQL local via Docker (passo abaixo), aponte `POSTGRES_URL`/`ALEMBIC_URL` para `localhost:5432` com o usuário `olist`/`olist` definido no `docker-compose.yml`.
+5.  Crie um arquivo `keys/.env` com base no arquivo `example.env`. Se for usar o PostgreSQL local via Docker (passo abaixo), aponte `POSTGRES_URL`/`ALEMBIC_URL` para `localhost:15432` com o usuário `olist`/`olist` definido no `docker-compose.yml`.
 
 6.  Garanta que o banco de dados (o schema, não as tabelas) exista. O comando abaixo cria o banco definido em `DB_NAME` caso ele ainda não exista:
     ```bash
@@ -111,11 +111,11 @@ O `docker-compose.yml` na raiz do projeto sobe um PostgreSQL local (imagem `post
 docker compose up -d
 ```
 
-Isso cria um container `olist-integrador-postgres-homolog` na porta `5432`, com usuário/senha `olist`/`olist` e um volume nomeado (`olist_homolog_data`) que persiste os dados entre reinícios. Configure `keys/.env` apontando para esse container:
+Isso cria um container `olist-integrador-postgres-homolog` na porta `15432` do host (para não conflitar com PostgreSQL instalado no Windows, que usa 5432, 5433, ...), com usuário/senha `olist`/`olist` e um volume nomeado (`olist_homolog_data`) que persiste os dados entre reinícios. Configure `keys/.env` apontando para esse container:
 
 ```env
-POSTGRES_URL = "postgresql+asyncpg://olist:olist@localhost:5432/"
-ALEMBIC_URL = "postgresql+psycopg2://olist:olist@localhost:5432/"
+POSTGRES_URL = "postgresql+asyncpg://olist:olist@localhost:15432/"
+ALEMBIC_URL = "postgresql+psycopg2://olist:olist@localhost:15432/"
 DB_NAME = "olist_homolog"
 ```
 

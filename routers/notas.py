@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
+from src.integrador.faturamento import Faturamento
 from src.integrador.nota import Nota
 import asyncio
 from pydantic import BaseModel
@@ -25,12 +26,14 @@ async def baixar_nota(nota: NotaModel) -> bool:
     Baixar estoque de nota
     """
     
-    _nota = Nota(id_loja=nota.id_loja)
+    faturamento = Faturamento(id_loja=nota.id_loja)
     
-    result = await _nota.baixar_nota(nunota=nota.numero)
+    result = await faturamento.baixar_nota(nunota=nota.numero)
     
     if not result.get("success"):
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=result.get("__exception__"))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=result.get("__exception__"),
+        )
+        
     return True
-    
-    
