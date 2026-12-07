@@ -73,7 +73,7 @@ O serviço sincroniza, entre Sankhya e Olist:
 ### Ambiente local
 
 ```bash
-docker compose up -d        # postgres:16-alpine, olist/olist, porta 5432, volume olist_homolog_data
+docker compose up -d        # postgres:16-alpine, olist/olist, porta 15432 no host, volume olist_homolog_data
 alembic upgrade head        # aplica a baseline
 python -m database.dev.populate_db   # popula a partir de CSVs em database/dev/data/ (gitignored)
 python .                    # sobe a API

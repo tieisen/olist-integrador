@@ -1,5 +1,4 @@
 import os
-import json
 from datetime import datetime
 from src.olist.nota import Nota as NotaOlist
 from src.olist.financeiro import Receita as FinOlist
@@ -232,4 +231,3 @@ class Nota:
         status_log = False if await crudLogPed.buscar_falhas(self.log_id) else True
         await crudLog.atualizar(id=self.log_id,sucesso=status_log)
         return status_log
-        

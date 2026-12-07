@@ -528,6 +528,26 @@ class Faturamento:
             pass
         return lista_produtos_baixa
 
+    @carrega_dados_ecommerce
+    async def baixar_nota(self, nunota: int) -> dict:
+        """
+            Realiza a baixa de estoque do local e-commerce de uma nota que ainda não foi baixada.
+            :param nunota: número único da nota de venda no Sankhya (-1 para pedidos sem nota)
+            :return dict: dicionário com status e erro
+        """
+        if not self.dados_ecommerce:
+            return {"success": False, "__exception__": f"Loja {self.id_loja} não encontrada"}
+        
+        notas = await crudNota.buscar(nunota=nunota)
+        
+        if not notas:
+            return {"success": False, "__exception__": f"Nota {nunota} não encontrada"}
+
+        if all(nota["baixa_estoque_ecommerce"] for nota in notas):
+            return {"success": False, "__exception__": f"Os pedidos da {nunota} já foi baixada"}
+
+        return await self.baixar_ecommerce(nunota_nota=nunota)
+    
     @contexto
     @carrega_dados_ecommerce
     async def baixar_ecommerce(self, nunota_nota: int, **kwargs) -> dict:

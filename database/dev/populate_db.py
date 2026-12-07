@@ -55,7 +55,7 @@ async def populate_empresa():
                             select(Empresa).where(Empresa.snk_codemp == int(row["snk_codemp"]))
                         )
                         empresa = result.scalar_one_or_none()
-
+                        
                         if empresa:
                             print("Empresa já existe")
                             continue
